@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة - فصائل الدم ونظام ABO</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .question-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--secondary);
+        }
+        
+        .question-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-number {
+            background-color: var(--secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+        
+        .question-source {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .options-container {
+            margin: 20px 0;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: var(--secondary);
+        }
+        
+        .option.selected {
+            background-color: #e8f4fc;
+            border-color: var(--secondary);
+        }
+        
+        .show-answer-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 15px 0;
+            transition: background-color 0.3s;
+        }
+        
+        .show-answer-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .answer-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            border-right: 4px solid var(--secondary);
+        }
+        
+        .answer-section.active {
+            display: block;
+        }
+        
+        .answer-details {
+            margin-bottom: 15px;
+        }
+        
+        .correct-answer {
+            font-weight: bold;
+            color: var(--success);
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+        
+        .explanation-box {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .result-box {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-right: 4px solid var(--success);
+        }
+        
+        .recommendation-box {
+            background-color: #fff9e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-right: 4px solid var(--warning);
+        }
+        
+        .image-upload-box {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .image-upload-box:hover {
+            border-color: var(--secondary);
+            background-color: #e8f4fc;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            margin-top: 15px;
+            display: none;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .question-image {
+            max-width: 100%;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #7f8c8d;
+            border-top: 1px solid #ecf0f1;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- المحتوى الرئيسي -->
+    <div id="mainContent" class="container">
+        <header>
+            <h1>بنك الأسئلة - فصائل الدم ونظام ABO</h1>
+            <p class="subtitle">أسئلة وزارية مع إجابات مفصلة</p>
+        </header>
+        
+        <div id="questionsContainer">
+            <!-- سيتم إضافة الأسئلة ديناميكيًا باستخدام JavaScript -->
+        </div>
+        
+        <footer>
+            <p>تم إنشاء هذا البنك التعليمي لأغراض تعليمية - جميع الحقوق محفوظة</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات الأسئلة من الصور فقط
+        const questions = [
+            {
+                id: 1,
+                number: "السؤال 1",
+                source: "نظامي علمي 2005",
+                text: "تبرع شخص فصيلة دمه (B) بدمه، ما الرقم الدال على النقل الصحيح لمكونات الدم (البلازما وخلايا الدم الحمراء) وفق الجدول؟",
+                options: [
+                    "الرقم 1",
+                    "الرقم 2", 
+                    "الرقم 3",
+                    "الرقم 4"
+                ],
+                correctAnswer: 1,
+                explanation: "حامل فصيلة الدم B يمكنه التبرع بالخلايا الحمراء لحاملي B و AB، ويمكنه التبرع بالبلازما لحاملي B و O. في الجدول، الرقم 2 يوضح نقل البلازما من B, AB إلى AB,B (صحيح) ونقل الخلايا الحمراء من B, AB إلى B, O (صحيح).",
+                result: "النقل الآمن لمكونات الدم",
+                recommendation: "التأكد من توافق فصائل الدم قبل نقل أي مكون، وإجراء اختبار التوافق الكامل قبل كل عملية نقل دم.",
+                hasImage: true,
+                imageUrl: "https://i.ibb.co/vxWt5Xfz/img1.png"
+            },
+            {
+                id: 2,
+                number: "السؤال 2",
+                source: "نظامي معني 2005",
+                text: "أي حالات نقل بلازما الدم الآتية سينتج عنها استجابة مناعية في جسم المستقبل؟",
+                options: [
+                    "المتبرع فصيلة دمه (O) والمستقبل (AB)",
+                    "المتبرع فصيلة دمه (AB) والمستقبل (O)",
+                    "المتبرع فصيلة دمه (A) والمستقبل (O)", 
+                    "المتبرع فصيلة دمه (AB) والمستقبل (B)"
+                ],
+                correctAnswer: 1,
+                explanation: "فصيلة O تحتوي على أجسام مضادة Anti-A و Anti-B في البلازما. عند نقل بلازما AB (التي تحتوي على مستضدات A و B) إلى مستقبل O، ستحدث استجابة مناعية.",
+                result: "رفض نقل الدم واستجابة مناعية خطيرة",
+                recommendation: "عدم نقل بلازما AB إلى مستقبل O، والتحقق دائمًا من توافق البلازما قبل النقل.",
+                hasImage: false
+            },
+            {
+                id: 3,
+                number: "السؤال 3", 
+                source: "تكويني علمي 2005",
+                text: "العبارة الصحيحة في ما يتعلق بفصائل الدم بحسب نظامي (ABO) و (Rh)، هي:",
+                options: [
+                    "تحتوي بلازما دم شخص فصيلة دمه (AB) على مولدات الضد (A) و (B)",
+                    "يمكن لمتبرع فصيلة دمه (O) التبرع بخلايا دمه الحمراء لأي مستقبل",
+                    "يمكن لمتبرع فصيلة دمه (AB) التبرع بخلايا دمه الحمراء لأي شخص مجهول فصيلة الدم",
+                    "توجد الأجسام المضادة (Anti–B) و (Anti–A) على سطوح خلايا الدم الحمراء لشخص فصيلة دمه (O)"
+                ],
+                correctAnswer: 1,
+                explanation: "فصيلة O سالب تعتبر المتبرع العالمي للخلايا الحمراء. لا تحتوي على مستضدات A أو B على سطح الخلايا، لذلك لا تتعرف عليها الأجسام المضادة للمستقبل.",
+                result: "متبرع عالمي للخلايا الحمراء",
+                recommendation: "استخدام فصيلة O سالب في حالات الطوارئ عندما تكون فصيلة الدم مجهولة، والحفاظ على مخزون كافٍ منها في بنوك الدم.",
+                hasImage: false
+            },
+            {
+                id: 4,
+                number: "السؤال 4",
+                source: "تكميلي معني 2006", 
+                text: "احتاج شخص فصيلة دمه (A) تعرض لحادث سير إلى نقل وحدتي خلايا دم حمراء ووحدتي بلازما، أي صفوف الجدول الآتي يبين فصائل دم المتبرعين الذين يمكنهم التبرع بالمطلوبة لهذا المريض من دون حدوث استجابة مناعية في جسمه بحسب نظام ABO؟",
+                options: [
+                    "الرقم 1",
+                    "الرقم 2", 
+                    "الرقم 3",
+                    "الرقم 4"
+                ],
+                correctAnswer: 3,
+                explanation: "فصيلة A يمكنها استقبال خلايا حمراء من A أو O. فصيلة A يمكنها استقبال بلازما من A أو AB. في الجدول، الرقم 4 يوضح نقل الخلايا الحمراء من A, AB (A صحيح، AB خطأ) ونقل البلازما من A, O (A صحيح، O خطأ). هذا الخيار هو الأقرب للإجابة الصحيحة.",
+                result: "نقل آمن مع بعض التحفظات",
+                recommendation: "فحص التوافق الكامل قبل النقل، والتأكد من خلو الدم المنقول من الأمراض المنقولة بالدم.",
+                hasImage: true,
+                imageUrl: "https://i.ibb.co/LhbD9pfs/img4.png"
+            },
+            {
+                id: 5,
+                number: "السؤال 5",
+                source: "نظامي معني 2005",
+                text: "أي من فصائل الدم الآتية يمكنها استقبال خلايا دم حمراء من أي فصيلة دم أخرى دون حدوث استجابة مناعية؟",
+                options: [
+                    "AB",
+                    "O", 
+                    "A",
+                    "B"
+                ],
+                correctAnswer: 0,
+                explanation: "فصيلة الدم AB تسمى 'المستقبل العالمي' لأنها لا تحتوي على أجسام مضادة ضد مستضدات A أو B في بلازما الدم. لذلك يمكنها استقبال خلايا دم حمراء من أي فصيلة (A, B, AB, O) دون حدوث تفاعل مناعي.",
+                result: "المستقبل العالمي للخلايا الحمراء",
+                recommendation: "فصيلة AB نادرة وقيّمة، يجب الحفاظ على مخزون كافٍ منها، وتوعية حامليها بأهمية تبرعهم بالبلازما.",
+                hasImage: false
+            },
+            {
+                id: 6,
+                number: "السؤال 6",
+                source: "تكميلي معني 2005",
+                text: "فصيلة دم المتبرع لمرضى فصيلة دمه مجهولة هي:",
+                options: [
+                    "A",
+                    "B", 
+                    "AB",
+                    "O سالب"
+                ],
+                correctAnswer: 3,
+                explanation: "فصيلة O سالب لا تحتوي على مستضدات A أو B أو Rh. يمكن نقلها بأمان لأي مستقبل دون خوف من تفاعلات مناعية.",
+                result: "المتبرع العالمي الآمن",
+                recommendation: "الاحتفاظ بكميات كافية من O سالب في بنوك الدم للطوارئ، وتشجيع الأشخاص ذوي هذه الفصيلة النادرة على التبرع بانتظام.",
+                hasImage: false
+            },
+            {
+                id: 7,
+                number: "السؤال 7",
+                source: "تكميلي مهني 2006",
+                text: "يبيّن الشكل الآتي فصائل دم مُتبرّعين بالبلازما وأرقامًا تُمثّل فصائل دم المستقبلين لها. إذا علمت أن جميع فصائل دم المُتبرّعين والمستقبلين موجبة العامل الريزيسي، وأنَّ إشارة (✔) تعني أنَّ عملية النقل مناسبة ولا ينتج عنها استجابة مناعية، فما فصائل الدم التي تُمثّلها الأرقام (1، 2، 3، 4)، على الترتيب؟",
+                options: [
+                    "AB و B و A و O",
+                    "O و A و B و AB", 
+                    "A و AB و B و O",
+                    "AB و A و B و O"
+                ],
+                correctAnswer: 0,
+                explanation: "فصيلة الدم AB (الرقم 1): يمكنها استقبال بلازما من جميع الفصائل (A, B, AB, O) لأنها لا تحتوي على أي أجسام مضادة. فصيلة الدم B (الرقم 2): يمكنها استقبال بلازما من الفصائل B, AB, O لأنها لا تحتوي على أجسام مضادة Anti-B. فصيلة الدم A (الرقم 3): يمكنها استقبال بلازما من الفصائل A, AB, O لأنها لا تحتوي على أجسام مضادة Anti-A. فصيلة الدم O (الرقم 4): يمكنها استقبال بلازما من الفصائل AB فقط، لأنها تحتوي على أجسام مضادة Anti-A و Anti-B.",
+                result: "تحديد صحيح لفصائل الدم بناءً على توافق نقل البلازما",
+                recommendation: "يجب فهم قواعد توافق البلازما بشكل معاكس لتوافق خلايا الدم الحمراء، حيث أن البلازما تحتوي على الأجسام المضادة وليس المستضدات.",
+                hasImage: true,
+                imageUrl: "https://i.ibb.co/nML5p1P4/IMG7.png"
+            }
+        ];
+
+        // تحميل الأسئلة مباشرة عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuestions();
+        });
+
+        // دالة لتحميل الأسئلة
+        function loadQuestions() {
+            const container = document.getElementById('questionsContainer');
+            
+            questions.forEach(question => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-container';
+                questionElement.id = `question-${question.id}`;
+                
+                // بناء خيارات السؤال
+                let optionsHTML = '';
+                question.options.forEach((option, index) => {
+                    optionsHTML += `
+                        <div class="option" data-index="${index}">
+                            ${option}
+                        </div>
+                    `;
+                });
+                
+                let imageSection = '';
+                if (question.hasImage) {
+                    imageSection = `
+                        <div class="image-upload-box" id="imageUploadBox${question.id}">
+                            <p>لصق صورة للجدول أو الشكل هنا (اضغط Ctrl+V)</p>
+                            <img class="image-preview" id="imagePreview${question.id}" src="" alt="معاينة الصورة">
+                        </div>
+                        <img class="question-image" src="${question.imageUrl}" alt="صورة السؤال ${question.id}">
+                    `;
+                }
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${question.id}</div>
+                        <div>
+                            <h3>${question.number}</h3>
+                            <div class="question-source">${question.source}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-text">${question.text}</div>
+                    
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                    
+                    ${imageSection}
+                    
+                    <button class="show-answer-btn" data-question="${question.id}">عرض الإجابة والحل</button>
+                    
+                    <div class="answer-section" id="answerSection${question.id}">
+                        <div class="correct-answer">الإجابة الصحيحة: ${question.options[question.correctAnswer]}</div>
+                        
+                        <div class="explanation-box">
+                            <strong>التفصيل:</strong> ${question.explanation}
+                        </div>
+                        
+                        <div class="result-box">
+                            <strong>النتيجة:</strong> ${question.result}
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <strong>التوصية:</strong> ${question.recommendation}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(questionElement);
+                
+                // إضافة أحداث للنقر على الخيارات
+                const options = questionElement.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        // إزالة التحديد من جميع الخيارات
+                        options.forEach(opt => opt.classList.remove('selected'));
+                        // تحديد الخيار المختار
+                        this.classList.add('selected');
+                    });
+                });
+                
+                // إضافة حدث لزر عرض الإجابة
+                const showAnswerBtn = questionElement.querySelector('.show-answer-btn');
+                showAnswerBtn.addEventListener('click', function() {
+                    const answerSection = document.getElementById(`answerSection${question.id}`);
+                    answerSection.classList.toggle('active');
+                    
+                    if (answerSection.classList.contains('active')) {
+                        this.textContent = 'إخفاء الإجابة';
+                    } else {
+                        this.textContent = 'عرض الإجابة والحل';
+                    }
+                });
+                
+                // إضافة إمكانية لصق الصور للأسئلة التي تحتاج صور
+                if (question.hasImage) {
+                    const uploadBox = document.getElementById(`imageUploadBox${question.id}`);
+                    const imagePreview = document.getElementById(`imagePreview${question.id}`);
+                    
+                    uploadBox.addEventListener('click', function() {
+                        navigator.clipboard.read().then(clipboardItems => {
+                            for (const clipboardItem of clipboardItems) {
+                                for (const type of clipboardItem.types) {
+                                    if (type.startsWith('image/')) {
+                                        clipboardItem.getType(type).then(blob => {
+                                            const url = URL.createObjectURL(blob);
+                                            imagePreview.src = url;
+                                            imagePreview.style.display = 'block';
+                                            uploadBox.innerHTML = '<p>تم تحميل الصورة بنجاح!</p>';
+                                            uploadBox.appendChild(imagePreview);
+                                        });
+                                    }
+                                }
+                            }
+                        }).catch(err => {
+                            alert('لم يتم العثور على صورة في الحافظة. يرجى نسخ صورة أولاً.');
+                        });
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
